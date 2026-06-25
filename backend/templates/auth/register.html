@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Register - FlavorVault{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center py-12">
+  <div class="w-full max-w-md">
+
+    <!-- Card -->
+    <div class="bg-white border border-gray-200 rounded-lg p-8 space-y-6">
+
+      <!-- Heading -->
+      <div class="text-center space-y-1">
+        <h1 class="text-2xl font-bold text-gray-900">Create Account</h1>
+        <p class="text-sm text-gray-500">Join FlavorVault and start sharing recipes</p>
+      </div>
+
+      <!-- Error alert -->
+      {% if errors %}
+        <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+          <ul class="list-disc list-inside space-y-1">
+            {% for error in errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <!-- Register form -->
+      <form action="/register" method="post" class="space-y-5">
+
+        <!-- Display Name -->
+        <div class="space-y-1.5">
+          <label for="display_name" class="block text-sm font-medium text-gray-700">Display Name</label>
+          <input type="text"
+                 id="display_name"
+                 name="display_name"
+                 value="{{ display_name | default('') }}"
+                 required
+                 autocomplete="name"
+                 class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150"
+                 placeholder="Your display name">
+        </div>
+
+        <!-- Email -->
+        <div class="space-y-1.5">
+          <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+          <input type="email"
+                 id="email"
+                 name="email"
+                 value="{{ email | default('') }}"
+                 required
+                 autocomplete="email"
+                 class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150"
+                 placeholder="you@example.com">
+        </div>
+
+        <!-- Username -->
+        <div class="space-y-1.5">
+          <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+          <input type="text"
+                 id="username"
+                 name="username"
+                 value="{{ username | default('') }}"
+                 required
+                 autocomplete="username"
+                 class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150"
+                 placeholder="Choose a username">
+          <p class="text-xs text-gray-400">3–20 alphanumeric characters</p>
+        </div>
+
+        <!-- Password -->
+        <div class="space-y-1.5">
+          <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+          <input type="password"
+                 id="password"
+                 name="password"
+                 required
+                 autocomplete="new-password"
+                 class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150"
+                 placeholder="At least 6 characters">
+          <p class="text-xs text-gray-400">Minimum 6 characters</p>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="space-y-1.5">
+          <label for="confirm_password" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+          <input type="password"
+                 id="confirm_password"
+                 name="confirm_password"
+                 required
+                 autocomplete="new-password"
+                 class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150"
+                 placeholder="Re-enter your password">
+        </div>
+
+        <!-- Submit -->
+        <button type="submit"
+                class="w-full rounded-md bg-primary-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors duration-150">
+          Create Account
+        </button>
+      </form>
+
+      <!-- Login link -->
+      <p class="text-center text-sm text-gray-500">
+        Already have an account?
+        <a href="/login" class="font-medium text-primary-600 hover:text-primary-700 transition-colors duration-150">Log in</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

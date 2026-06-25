@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - FlavorVault{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center py-12">
+  <div class="w-full max-w-lg space-y-8">
+
+    <!-- Back link -->
+    <a href="/profile"
+       class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors duration-150">
+      <svg class="mr-1.5 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+           viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+      </svg>
+      Back to Profile
+    </a>
+
+    <!-- ===== Profile Info Section ===== -->
+    <div class="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 space-y-6">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Profile Information</h2>
+        <p class="mt-1 text-sm text-gray-500">Update your display name and email address.</p>
+      </div>
+
+      <!-- Profile errors -->
+      {% if errors %}
+        <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+          <ul class="list-disc list-inside space-y-1">
+            {% for error in errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <form action="/profile/edit" method="post" class="space-y-5">
+
+        <!-- Display Name -->
+        <div class="space-y-1.5">
+          <label for="display_name" class="block text-sm font-medium text-gray-700">Display Name</label>
+          <input type="text"
+                 id="display_name"
+                 name="display_name"
+                 value="{{ display_name | default(user.display_name) }}"
+                 required
+                 autocomplete="name"
+                 class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">
+        </div>
+
+        <!-- Email -->
+        <div class="space-y-1.5">
+          <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+          <input type="email"
+                 id="email"
+                 name="email"
+                 value="{{ email | default(user.email) }}"
+                 required
+                 autocomplete="email"
+                 class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">
+        </div>
+
+        <!-- Submit -->
+        <div class="flex justify-end">
+          <button type="submit"
+                  class="rounded-md bg-primary-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors duration-150">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ===== Change Password Section ===== -->
+    <div class="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 space-y-6">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Change Password</h2>
+        <p class="mt-1 text-sm text-gray-500">Update your password to keep your account secure.</p>
+      </div>
+
+      <!-- Password errors -->
+      {% if password_errors %}
+        <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+          <ul class="list-disc list-inside space-y-1">
+            {% for error in password_errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <form action="/profile/password" method="post" class="space-y-5">
+
+        <!-- Current Password -->
+        <div class="space-y-1.5">
+          <label for="current_password" class="block text-sm font-medium text-gray-700">Current Password</label>
+          <input type="password"
+                 id="current_password"
+                 name="current_password"
+                 required
+                 autocomplete="current-password"
+                 class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150"
+                 placeholder="Enter current password">
+        </div>
+
+        <!-- New Password -->
+        <div class="space-y-1.5">
+          <label for="new_password" class="block text-sm font-medium text-gray-700">New Password</label>
+          <input type="password"
+                 id="new_password"
+                 name="new_password"
+                 required
+                 autocomplete="new-password"
+                 class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150"
+                 placeholder="At least 6 characters">
+          <p class="text-xs text-gray-400">Minimum 6 characters</p>
+        </div>
+
+        <!-- Confirm New Password -->
+        <div class="space-y-1.5">
+          <label for="confirm_password" class="block text-sm font-medium text-gray-700">Confirm New Password</label>
+          <input type="password"
+                 id="confirm_password"
+                 name="confirm_password"
+                 required
+                 autocomplete="new-password"
+                 class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150"
+                 placeholder="Re-enter new password">
+        </div>
+
+        <!-- Submit -->
+        <div class="flex justify-end">
+          <button type="submit"
+                  class="rounded-md bg-primary-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors duration-150">
+            Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

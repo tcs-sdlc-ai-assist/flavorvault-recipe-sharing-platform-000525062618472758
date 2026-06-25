@@ -1,0 +1,122 @@
+/* ==========================================================================
+   FlavorVault — Custom Styles
+   Tailwind handles the bulk of styling; this file covers interactive widgets
+   and utilities that pure utility classes cannot express.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   Star-rating selector (interactive)
+   ---------------------------------------------------------------------------
+   Structure:
+     <div class="star-rating">
+       <input type="hidden" name="stars" value="0">
+       <span class="star" data-value="1">★</span>
+       <span class="star" data-value="2">★</span>
+       ...
+     </div>
+   -------------------------------------------------------------------- */
+
+.star-rating {
+  display: inline-flex;
+  gap: 0.125rem;
+  cursor: pointer;
+}
+
+.star-rating .star {
+  font-size: 1.5rem;
+  color: #d1d5db; /* gray-300 */
+  transition: color 150ms ease, transform 150ms ease;
+  user-select: none;
+}
+
+.star-rating .star:hover,
+.star-rating .star.hovered {
+  color: #facc15; /* yellow-400 */
+  transform: scale(1.15);
+}
+
+.star-rating .star.selected {
+  color: #f59e0b; /* amber-500 */
+}
+
+/* Read-only stars (detail page) */
+.star-display {
+  display: inline-flex;
+  gap: 0.0625rem;
+}
+
+.star-display .star-filled {
+  color: #f59e0b; /* amber-500 */
+}
+
+.star-display .star-empty {
+  color: #d1d5db; /* gray-300 */
+}
+
+/* ---------------------------------------------------------------------------
+   Line-clamp utility (fallback for browsers without Tailwind line-clamp)
+   -------------------------------------------------------------------- */
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+   Flash-message transitions
+   -------------------------------------------------------------------- */
+
+.flash-enter {
+  animation: flash-slide-in 300ms ease-out forwards;
+}
+
+@keyframes flash-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.flash-exit {
+  animation: flash-fade-out 200ms ease-in forwards;
+}
+
+@keyframes flash-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Smooth page transitions
+   -------------------------------------------------------------------- */
+
+.fade-in {
+  animation: fade-in 200ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

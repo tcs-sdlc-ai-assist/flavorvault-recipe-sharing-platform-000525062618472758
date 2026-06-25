@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}{% if recipe %}Edit Recipe{% else %}New Recipe{% endif %} - FlavorVault{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-8">
+
+  <!-- ===== Page Header ===== -->
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">
+      {% if recipe %}Edit Recipe{% else %}New Recipe{% endif %}
+    </h1>
+    <p class="mt-1 text-sm text-gray-500">
+      {% if recipe %}Update your recipe details below.{% else %}Share a new recipe with the community.{% endif %}
+    </p>
+  </div>
+
+  <!-- ===== Error Display ===== -->
+  {% if errors %}
+    <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3" role="alert">
+      <div class="flex items-start space-x-3">
+        <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22a.75.75 0 0 0-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 1 0 1.06 1.06L10 11.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L11.06 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L10 8.94 8.28 7.22Z" clip-rule="evenodd"/>
+        </svg>
+        <div>
+          <h3 class="text-sm font-medium text-red-800">Please fix the following errors:</h3>
+          <ul class="mt-1 list-disc list-inside text-sm text-red-700 space-y-0.5">
+            {% for error in errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- ===== Recipe Form ===== -->
+  <form action="{% if recipe %}/recipes/{{ recipe.id }}/edit{% else %}/recipes/new{% endif %}"
+        method="post"
+        class="space-y-6">
+
+    <!-- Title -->
+    <div>
+      <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+      <input type="text"
+             id="title"
+             name="title"
+             maxlength="200"
+             required
+             value="{{ form_data.title if form_data else (recipe.title if recipe else '') }}"
+             placeholder="Give your recipe a name"
+             class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">
+    </div>
+
+    <!-- Description -->
+    <div>
+      <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+      <textarea id="description"
+                name="description"
+                maxlength="1000"
+                rows="3"
+                placeholder="Briefly describe your recipe"
+                class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">{{ form_data.description if form_data else (recipe.description if recipe else '') }}</textarea>
+      <p class="mt-1 text-xs text-gray-400">Max 1000 characters</p>
+    </div>
+
+    <!-- Time & Servings Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label for="prep_time" class="block text-sm font-medium text-gray-700 mb-1">Prep Time (min)</label>
+        <input type="number"
+               id="prep_time"
+               name="prep_time"
+               min="0"
+               required
+               value="{{ form_data.prep_time if form_data else (recipe.prep_time if recipe else '') }}"
+               placeholder="15"
+               class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">
+      </div>
+      <div>
+        <label for="cook_time" class="block text-sm font-medium text-gray-700 mb-1">Cook Time (min)</label>
+        <input type="number"
+               id="cook_time"
+               name="cook_time"
+               min="0"
+               required
+               value="{{ form_data.cook_time if form_data else (recipe.cook_time if recipe else '') }}"
+               placeholder="30"
+               class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">
+      </div>
+      <div>
+        <label for="servings" class="block text-sm font-medium text-gray-700 mb-1">Servings</label>
+        <input type="number"
+               id="servings"
+               name="servings"
+               min="1"
+               max="50"
+               required
+               value="{{ form_data.servings if form_data else (recipe.servings if recipe else '') }}"
+               placeholder="4"
+               class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">
+      </div>
+    </div>
+
+    <!-- Tags -->
+    <div>
+      <label for="tags" class="block text-sm font-medium text-gray-700 mb-1">Tags</label>
+      <input type="text"
+             id="tags"
+             name="tags"
+             value="{{ form_data.tags if form_data else (recipe.tags | join(', ') if recipe and recipe.tags else '') }}"
+             placeholder="e.g. Italian, Pasta, Quick"
+             list="tag-suggestions"
+             class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">
+      <p class="mt-1 text-xs text-gray-400">Separate tags with commas</p>
+      {% if tags %}
+        <datalist id="tag-suggestions">
+          {% for tag in tags %}
+            <option value="{{ tag }}">
+          {% endfor %}
+        </datalist>
+      {% endif %}
+    </div>
+
+    <!-- ===== Dynamic Ingredients Section ===== -->
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-2">Ingredients</label>
+      <div id="ingredients-container" class="space-y-2" data-min-rows="1">
+        {% if form_data and form_data.ingredients %}
+          {% for ingredient in form_data.ingredients %}
+            <div class="ingredient-row flex items-center space-x-2">
+              <input type="text"
+                     name="ingredients"
+                     value="{{ ingredient }}"
+                     required
+                     placeholder="e.g. 2 cups flour"
+                     class="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">
+              <button type="button"
+                      data-action="remove-row"
+                      class="flex-shrink-0 inline-flex items-center justify-center h-9 w-9 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors duration-150"
+                      aria-label="Remove ingredient">
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          {% endfor %}
+        {% elif recipe and recipe.ingredients %}
+          {% for ingredient in recipe.ingredients %}
+            <div class="ingredient-row flex items-center space-x-2">
+              <input type="text"
+                     name="ingredients"
+                     value="{{ ingredient }}"
+                     required
+                     placeholder="e.g. 2 cups flour"
+                     class="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">
+              <button type="button"
+                      data-action="remove-row"
+                      class="flex-shrink-0 inline-flex items-center justify-center h-9 w-9 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors duration-150"
+                      aria-label="Remove ingredient">
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="ingredient-row flex items-center space-x-2">
+            <input type="text"
+                   name="ingredients"
+                   required
+                   placeholder="e.g. 2 cups flour"
+                   class="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">
+            <button type="button"
+                    data-action="remove-row"
+                    class="flex-shrink-0 inline-flex items-center justify-center h-9 w-9 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors duration-150"
+                    aria-label="Remove ingredient">
+              <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                   viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        {% endif %}
+      </div>
+      <button type="button"
+              data-action="add-ingredient"
+              class="mt-2 inline-flex items-center text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors duration-150">
+        <svg class="mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+        Add Ingredient
+      </button>
+    </div>
+
+    <!-- ===== Dynamic Steps Section ===== -->
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-2">Steps</label>
+      <div id="steps-container" class="space-y-2" data-min-rows="1">
+        {% if form_data and form_data.steps %}
+          {% for step in form_data.steps %}
+            <div class="step-row flex items-start space-x-2">
+              <span class="step-number flex-shrink-0 flex items-center justify-center h-9 w-9 rounded-full bg-gray-100 text-sm font-medium text-gray-500 mt-0.5">
+                {{ loop.index }}
+              </span>
+              <textarea name="steps"
+                        rows="2"
+                        required
+                        placeholder="Describe this step…"
+                        class="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">{{ step }}</textarea>
+              <button type="button"
+                      data-action="remove-row"
+                      class="flex-shrink-0 inline-flex items-center justify-center h-9 w-9 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors duration-150 mt-0.5"
+                      aria-label="Remove step">
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          {% endfor %}
+        {% elif recipe and recipe.steps %}
+          {% for step in recipe.steps %}
+            <div class="step-row flex items-start space-x-2">
+              <span class="step-number flex-shrink-0 flex items-center justify-center h-9 w-9 rounded-full bg-gray-100 text-sm font-medium text-gray-500 mt-0.5">
+                {{ loop.index }}
+              </span>
+              <textarea name="steps"
+                        rows="2"
+                        required
+                        placeholder="Describe this step…"
+                        class="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150">{{ step }}</textarea>
+              <button type="button"
+                      data-action="remove-row"
+                      class="flex-shrink-0 inline-flex items-center justify-center h-9 w-9 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors duration-150 mt-0.5"
+                      aria-label="Remove step">
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="step-row flex items-start space-x-2">
+            <span class="step-number flex-shrink-0 flex items-center justify-center h-9 w-9 rounded-full bg-gray-100 text-sm font-medium text-gray-500 mt-0.5">
+              1
+            </span>
+            <textarea name="steps"
+                      rows="2"
+                      required
+                      placeholder="Describe this step…"
+                      class="flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 transition-colors duration-150"></textarea>
+            <button type="button"
+                    data-action="remove-row"
+                    class="flex-shrink-0 inline-flex items-center justify-center h-9 w-9 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors duration-150 mt-0.5"
+                    aria-label="Remove step">
+              <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                   viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        {% endif %}
+      </div>
+      <button type="button"
+              data-action="add-step"
+              class="mt-2 inline-flex items-center text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors duration-150">
+        <svg class="mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+        Add Step
+      </button>
+    </div>
+
+    <!-- ===== Form Actions ===== -->
+    <div class="flex items-center justify-end space-x-3 border-t border-gray-200 pt-6">
+      <a href="{% if recipe %}/recipes/{{ recipe.id }}{% else %}/recipes{% endif %}"
+         class="inline-flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors duration-150">
+        Cancel
+      </a>
+      <button type="submit"
+              class="inline-flex items-center px-5 py-2.5 rounded-md bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 transition-colors duration-150">
+        {% if recipe %}Update Recipe{% else %}Create Recipe{% endif %}
+      </button>
+    </div>
+  </form>
+
+</div>
+{% endblock %}
